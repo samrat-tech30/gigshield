@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 
 export default function SettingsPanel({ profile, onSave }) {
   const [form, setForm] = useState(profile || {});
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState("");
 
   useEffect(() => {
     setForm(profile || {});
@@ -17,9 +19,18 @@ export default function SettingsPanel({ profile, onSave }) {
   return (
     <form
       className="panel"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
-        onSave(form);
+        setSaving(true);
+        setStatus("");
+        try {
+          await onSave(form);
+          setStatus("Settings saved.");
+        } catch (error) {
+          setStatus(error.message);
+        } finally {
+          setSaving(false);
+        }
       }}
     >
       <h3>Worker Settings</h3>
@@ -73,11 +84,12 @@ export default function SettingsPanel({ profile, onSave }) {
         </div>
       </div>
       <div className="actions" style={{ marginTop: 14 }}>
-        <button className="primary-button" type="submit">
-          <Save size={16} />
-          Save settings
+        <button className="primary-button" type="submit" disabled={saving}>
+          {saving ? <span className="spinner" /> : <Save size={16} />}
+          {saving ? "Saving..." : "Save settings"}
         </button>
       </div>
+      {status ? <p className="muted">{status}</p> : null}
     </form>
   );
 }

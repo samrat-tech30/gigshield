@@ -7,8 +7,10 @@ import { apiFetch } from "../lib/apiClient";
 export default function FatigueAlert({ preferredLanguage }) {
   const [result, setResult] = useState(null);
   const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function checkFatigue() {
+    setLoading(true);
     setStatus("Checking today's shift pattern...");
     try {
       const payload = await apiFetch("/api/fatigue-check", {
@@ -19,6 +21,8 @@ export default function FatigueAlert({ preferredLanguage }) {
       setStatus("");
     } catch (error) {
       setStatus(error.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -28,9 +32,10 @@ export default function FatigueAlert({ preferredLanguage }) {
         <h3>Fatigue Check</h3>
         <Activity color="#b45309" size={20} />
       </div>
-      <p>Checks total hours today and short gaps between jobs before asking AI to phrase a check-in.</p>
-      <button className="secondary-button" type="button" onClick={checkFatigue}>
-        Run check
+      <p>Checks recent shift hours and short gaps between jobs before asking AI to phrase a check-in.</p>
+      <button className="secondary-button" type="button" onClick={checkFatigue} disabled={loading}>
+        {loading ? <span className="spinner" /> : null}
+        {loading ? "Checking..." : "Run check"}
       </button>
       {status ? <p className="muted">{status}</p> : null}
       {result ? (

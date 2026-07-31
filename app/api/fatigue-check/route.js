@@ -9,6 +9,15 @@ function startOfTodayIso() {
   return start.toISOString();
 }
 
+function startOfWeekIso() {
+  return new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+}
+
+function localDateKey(value) {
+  const date = new Date(value);
+  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+}
+
 function endTime(job) {
   return new Date(new Date(job.job_time).getTime() + Number(job.duration_min || 0) * 60 * 1000);
 }
@@ -44,18 +53,48 @@ async function getTodaysJobs(request) {
     return { jobs: null, error: "Unauthorized", status: 401 };
   }
 
-  const { data, error } = await supabase
+  const { data: todaysJobs, error: todayError } = await supabase
     .from("jobs")
     .select("*")
     .eq("user_id", user.id)
     .gte("job_time", startOfTodayIso())
     .order("job_time", { ascending: true });
 
-  if (error) {
-    return { jobs: null, error: error.message, status: 500 };
+  if (todayError) {
+    return { jobs: null, error: todayError.message, status: 500 };
   }
 
-  return { jobs: data || [], error: null, status: 200 };
+  if (todaysJobs?.length) {
+    return { jobs: todaysJobs, error: null, status: 200 };
+  }
+
+  const { data: recentJobs, error: recentError } = await supabase
+    .from("jobs")
+    .select("*")
+    .eq("user_id", user.id)
+    .gte("job_time", startOfWeekIso())
+    .order("job_time", { ascending: false });
+
+  if (recentError) {
+    return { jobs: null, error: recentError.message, status: 500 };
+  }
+
+  if (!recentJobs?.length) {
+    return { jobs: [], error: null, status: 200 };
+  }
+
+  const jobsByDay = recentJobs.reduce((acc, job) => {
+    const key = localDateKey(job.job_time);
+    acc[key] = acc[key] || [];
+    acc[key].push(job);
+    return acc;
+  }, {});
+  const dayGroups = Object.values(jobsByDay).map((dayJobs) =>
+    dayJobs.sort((a, b) => new Date(a.job_time) - new Date(b.job_time))
+  );
+  const fatiguedDay = dayGroups.find((dayJobs) => computeFatiguePattern(dayJobs).is_fatigued);
+
+  return { jobs: fatiguedDay || dayGroups[0] || [], error: null, status: 200 };
 }
 
 async function handleFatigueCheck(request) {

@@ -60,10 +60,11 @@ export default function ChatAdvisor({ jobs, preferredLanguage }) {
           onKeyDown={(e) => {
             if (e.key === "Enter") send();
           }}
-          placeholder="Is this fare fair?"
+          placeholder="Ask me things like 'what are my rights as a delivery worker?'"
+          disabled={loading}
         />
-        <button className="icon-button" type="button" onClick={() => send()} title="Send">
-          <Send size={18} />
+        <button className="icon-button" type="button" onClick={() => send()} title="Send" disabled={loading}>
+          {loading ? <span className="spinner" /> : <Send size={18} />}
         </button>
         <VoiceInputButton label="Ask by voice" onTranscript={(text) => send(text)} />
       </div>

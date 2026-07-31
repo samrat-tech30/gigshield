@@ -23,11 +23,13 @@ function extractJobFields(text) {
 
 export default function OCRUpload({ onExtract }) {
   const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function handleFile(event) {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    setLoading(true);
     setStatus("Reading screenshot...");
     const worker = await createWorker("eng");
 
@@ -39,6 +41,8 @@ export default function OCRUpload({ onExtract }) {
       setStatus(error.message);
     } finally {
       await worker.terminate();
+      setLoading(false);
+      event.target.value = "";
     }
   }
 
@@ -46,10 +50,10 @@ export default function OCRUpload({ onExtract }) {
     <div className="panel">
       <h3>Screenshot Scan</h3>
       <p>Upload a payout screenshot. OCR extracts likely fare, distance, and duration.</p>
-      <label className="secondary-button" style={{ width: "max-content" }}>
-        <FileScan size={16} />
-        Upload screenshot
-        <input accept="image/*" hidden type="file" onChange={handleFile} />
+      <label className="secondary-button" style={{ width: "max-content", opacity: loading ? 0.7 : 1 }}>
+        {loading ? <span className="spinner" /> : <FileScan size={16} />}
+        {loading ? "Reading..." : "Upload screenshot"}
+        <input accept="image/*" disabled={loading} hidden type="file" onChange={handleFile} />
       </label>
       {status ? <p className="muted">{status}</p> : null}
     </div>

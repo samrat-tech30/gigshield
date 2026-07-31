@@ -9,9 +9,11 @@ export default function CommunityBenchmark() {
   const [distance, setDistance] = useState("5");
   const [benchmark, setBenchmark] = useState(null);
   const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function runBenchmark(event) {
     event.preventDefault();
+    setLoading(true);
     setStatus("Checking simulated community fares...");
     try {
       const payload = await apiFetch("/api/community-benchmark", {
@@ -22,6 +24,8 @@ export default function CommunityBenchmark() {
       setStatus("");
     } catch (error) {
       setStatus(error.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -46,8 +50,9 @@ export default function CommunityBenchmark() {
         </div>
       </div>
       <div className="actions" style={{ marginTop: 12 }}>
-        <button className="secondary-button" type="submit">
-          Check median
+        <button className="secondary-button" type="submit" disabled={loading}>
+          {loading ? <span className="spinner" /> : null}
+          {loading ? "Checking..." : "Check median"}
         </button>
         {status ? <span className="muted">{status}</span> : null}
       </div>

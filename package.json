@@ -15,7 +15,7 @@
     "build": "next build",
     "prestart": "node scripts/check-dev-setup.mjs",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.55.0",

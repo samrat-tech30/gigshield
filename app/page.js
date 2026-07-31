@@ -44,6 +44,8 @@ export default function HomePage() {
   const [ocrJob, setOcrJob] = useState(null);
   const [weeklyInsight, setWeeklyInsight] = useState("");
   const [draft, setDraft] = useState("");
+  const [insightLoading, setInsightLoading] = useState(false);
+  const [demoSeedLoading, setDemoSeedLoading] = useState(false);
 
   const preferredLanguage = profile?.preferred_language || "en";
 
@@ -89,12 +91,21 @@ export default function HomePage() {
       });
       setProfile(payload.profile);
       setStatus("Profile saved.");
+      return payload.profile;
     } catch (error) {
       setStatus(error.message);
+      throw error;
     }
   }
 
   async function generateInsight(stats) {
+    if (!stats?.job_count) {
+      setWeeklyInsight("");
+      setStatus("Log a few jobs first, then GigShield can summarize your week.");
+      return;
+    }
+
+    setInsightLoading(true);
     setStatus("Generating weekly insight...");
     try {
       const payload = await apiFetch("/api/insight", {
@@ -105,6 +116,26 @@ export default function HomePage() {
       setStatus("");
     } catch (error) {
       setStatus(error.message);
+    } finally {
+      setInsightLoading(false);
+    }
+  }
+
+  async function seedDemoData() {
+    setDemoSeedLoading(true);
+    setStatus("Adding demo jobs...");
+    try {
+      const payload = await apiFetch("/api/demo-seed", {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      await refreshData();
+      setWeeklyInsight("");
+      setStatus(`${payload.inserted_count || 18} demo jobs added.`);
+    } catch (error) {
+      setStatus(error.message);
+    } finally {
+      setDemoSeedLoading(false);
     }
   }
 
@@ -242,15 +273,24 @@ export default function HomePage() {
               profile={profile}
               weeklyInsight={weeklyInsight}
               onGenerateInsight={generateInsight}
+              onLogFirstJob={() => setView("log")}
+              onSeedDemo={seedDemoData}
+              onOpenSettings={() => setView("settings")}
+              insightLoading={insightLoading}
+              demoSeedLoading={demoSeedLoading}
             />
-            <div className="grid two">
-              <CommunityBenchmark />
-              <SavingsProjection profile={profile} jobs={jobs} />
-            </div>
-            <div className="panel">
-              <h3>Recent Jobs</h3>
-              <JobList jobs={jobs} onDraftComplaint={draftComplaint} onSafetyScore={scoreSafety} />
-            </div>
+            {jobs.length > 0 ? (
+              <>
+                <div className="grid two">
+                  <CommunityBenchmark />
+                  <SavingsProjection profile={profile} jobs={jobs} onOpenSettings={() => setView("settings")} />
+                </div>
+                <div className="panel">
+                  <h3>Recent Jobs</h3>
+                  <JobList jobs={jobs} onDraftComplaint={draftComplaint} onSafetyScore={scoreSafety} />
+                </div>
+              </>
+            ) : null}
           </>
         ) : null}
 

@@ -16,6 +16,8 @@ const emptyJob = {
 
 export default function JobForm({ initialJob, preferredLanguage, onCreated, onStatus }) {
   const [job, setJob] = useState({ ...emptyJob, ...(initialJob || {}) });
+  const [saving, setSaving] = useState(false);
+  const [parsingVoice, setParsingVoice] = useState(false);
 
   useEffect(() => {
     if (initialJob) {
@@ -28,31 +30,46 @@ export default function JobForm({ initialJob, preferredLanguage, onCreated, onSt
   }
 
   async function parseVoice(transcript) {
+    setParsingVoice(true);
     onStatus(`Heard: "${transcript}"`);
-    const parsed = await apiFetch("/api/voice-parse", {
-      method: "POST",
-      body: JSON.stringify({ transcript, preferred_language: preferredLanguage }),
-    });
-    setJob((current) => ({ ...current, ...parsed }));
+    try {
+      const parsed = await apiFetch("/api/voice-parse", {
+        method: "POST",
+        body: JSON.stringify({ transcript, preferred_language: preferredLanguage }),
+      });
+      setJob((current) => ({ ...current, ...parsed }));
+      onStatus("Voice details added. Review before saving.");
+    } catch (error) {
+      onStatus(error.message);
+    } finally {
+      setParsingVoice(false);
+    }
   }
 
   async function submit(event) {
     event.preventDefault();
+    setSaving(true);
     onStatus("Saving job and checking fairness...");
-    const payload = await apiFetch("/api/jobs", {
-      method: "POST",
-      body: JSON.stringify(job),
-    });
-    onCreated(payload.job, payload.fairness);
-    setJob(emptyJob);
-    onStatus("Job saved.");
+    try {
+      const payload = await apiFetch("/api/jobs", {
+        method: "POST",
+        body: JSON.stringify(job),
+      });
+      onCreated(payload.job, payload.fairness);
+      setJob(emptyJob);
+      onStatus("Job saved.");
+    } catch (error) {
+      onStatus(error.message);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <form className="panel" onSubmit={submit}>
       <div className="actions" style={{ justifyContent: "space-between" }}>
         <h3>Log Job</h3>
-        <VoiceInputButton label="Voice log" onTranscript={parseVoice} />
+        <VoiceInputButton label={parsingVoice ? "Parsing..." : "Voice log"} onTranscript={parseVoice} />
       </div>
       <div className="form-grid">
         <div className="field">
@@ -106,9 +123,9 @@ export default function JobForm({ initialJob, preferredLanguage, onCreated, onSt
         </div>
       </div>
       <div className="actions" style={{ marginTop: 14 }}>
-        <button className="primary-button" type="submit">
-          <PlusCircle size={16} />
-          Save and check
+        <button className="primary-button" type="submit" disabled={saving}>
+          {saving ? <span className="spinner" /> : <PlusCircle size={16} />}
+          {saving ? "Saving..." : "Save and check"}
         </button>
       </div>
     </form>

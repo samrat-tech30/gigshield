@@ -6,6 +6,7 @@ import { apiFetch } from "../lib/apiClient";
 
 export default function UnsafeButton({ profile, latestJob }) {
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
   const phone = profile?.trusted_contact_phone || "";
 
   function fallbackMessage(position) {
@@ -20,6 +21,8 @@ export default function UnsafeButton({ profile, latestJob }) {
   }
 
   function triggerUnsafe() {
+    setLoading(true);
+    setMessage("");
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const { latitude, longitude } = position.coords;
@@ -37,10 +40,13 @@ export default function UnsafeButton({ profile, latestJob }) {
           setMessage(payload.message);
         } catch {
           setMessage(fallbackMessage(position));
+        } finally {
+          setLoading(false);
         }
       },
       () => {
         setMessage(fallbackMessage(null));
+        setLoading(false);
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
@@ -53,9 +59,9 @@ export default function UnsafeButton({ profile, latestJob }) {
         <Siren color="#b42318" size={20} />
       </div>
       <p>Drafts a location-sharing alert for your trusted contact.</p>
-      <button className="danger-button" type="button" onClick={triggerUnsafe}>
-        <MapPin size={16} />
-        Prepare alert
+      <button className="danger-button" type="button" onClick={triggerUnsafe} disabled={loading}>
+        {loading ? <span className="spinner" /> : <MapPin size={16} />}
+        {loading ? "Preparing..." : "Prepare alert"}
       </button>
       {message ? (
         <>
