@@ -23,12 +23,19 @@ AI companion for fair wages, worker safety, and weekly earnings insight for gig 
 
 ## Setup
 
-Create `.env.local` in the project root:
+Clone the project, then create `.env.local` from the committed example file:
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in the values:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-ANTHROPIC_API_KEY=your-anthropic-api-key
+OPENAI_API_KEY=your-openai-api-key
+OPENAI_MODEL=gpt-4o-mini
 ```
 
 Install and run:
@@ -39,6 +46,8 @@ npm run dev
 ```
 
 Open `http://localhost:3000`.
+
+Do not commit `.env.local`; it contains real API keys. Your friends should each create their own local copy from `.env.example`.
 
 ## Demo Flow
 
