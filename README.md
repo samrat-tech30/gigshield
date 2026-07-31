@@ -68,6 +68,11 @@ cp .env.example .env.local
 
 # Run the project
 npm run dev
+
+# if showing error use this 
+Remove-Item -Recurse -Force node_modules, .next
+npm install
+npm run dev
 ```
 
 **Database setup (one-time, before first run):** apply the schema in `supabase/schema.sql` to your own Supabase project (via the SQL editor or Supabase MCP), and enable Email/Password auth under Authentication → Providers.
