@@ -57,6 +57,22 @@ Do not commit `.env.local`; it contains real API keys. Your friends should each 
 
 If `npm run dev` says `next: command not found`, run `npm install` again from the same folder that contains `package.json`. The `node_modules` folder is intentionally not uploaded to GitHub; npm rebuilds it from `package-lock.json`.
 
+If Next says `Couldn't find a pages directory`, you are usually in the wrong folder, missing the `app` folder, or using stale dependencies. From the folder that contains `package.json`, check that `app/page.js` exists, then run:
+
+```bash
+rm -rf node_modules .next
+npm install
+npm run dev
+```
+
+On Windows PowerShell, use:
+
+```powershell
+Remove-Item -Recurse -Force node_modules, .next
+npm install
+npm run dev
+```
+
 ## Demo Flow
 
 1. Sign up or sign in.

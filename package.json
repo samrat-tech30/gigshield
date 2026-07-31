@@ -9,8 +9,11 @@
     "npm": ">=10.0.0"
   },
   "scripts": {
+    "predev": "node scripts/check-dev-setup.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/check-dev-setup.mjs",
     "build": "next build",
+    "prestart": "node scripts/check-dev-setup.mjs",
     "start": "next start",
     "lint": "next lint"
   },
