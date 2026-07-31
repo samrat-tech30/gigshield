@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Local secrets - each developer should create their own from .env.example
+.env.local
+.env*.local
+
+# Next.js generated output
+.next/
+out/
+
+# Build/test artifacts
+dist/
+coverage/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS/editor noise
+.DS_Store
+*.swp
+*.swo
