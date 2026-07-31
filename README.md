@@ -23,6 +23,12 @@ AI companion for fair wages, worker safety, and weekly earnings insight for gig 
 
 ## Setup
 
+Install Node.js 20 or newer. If you use `nvm`, run this from the project folder:
+
+```bash
+nvm use
+```
+
 Clone the project, then create `.env.local` from the committed example file:
 
 ```bash
@@ -48,6 +54,8 @@ npm run dev
 Open `http://localhost:3000`.
 
 Do not commit `.env.local`; it contains real API keys. Your friends should each create their own local copy from `.env.example`.
+
+If `npm run dev` says `next: command not found`, run `npm install` again from the same folder that contains `package.json`. The `node_modules` folder is intentionally not uploaded to GitHub; npm rebuilds it from `package-lock.json`.
 
 ## Demo Flow
 
